@@ -1,0 +1,19 @@
+# This file tells pip that src/bailrag is an installable package.
+# After `pip install -e .` you can write `import bailrag` from anywhere,
+# and edits to the code take effect without reinstalling.
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bailrag"
+version = "0.1.0"
+description = "RAG over Indian Supreme Court bail judgments"
+requires-python = ">=3.11"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

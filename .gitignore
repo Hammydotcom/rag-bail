@@ -1,0 +1,22 @@
+# Data stays on your laptop, never on GitHub.
+# We ignore everything inside data/raw and data/processed,
+# but keep the .gitkeep files so the empty folders exist after a clone.
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Python virtual environment
+.venv/
+
+# Python caches and build leftovers
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+
+# Editor and OS clutter
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
