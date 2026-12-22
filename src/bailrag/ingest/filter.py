@@ -85,8 +85,12 @@ def build_candidates() -> pd.DataFrame:
     return candidates
 
 
-if __name__ == "__main__":
+def main() -> None:
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
     out = PROCESSED_DIR / "candidates.csv"
     build_candidates().to_csv(out, index=False)
     print(f"Saved {out}")
+
+
+if __name__ == "__main__":
+    main()

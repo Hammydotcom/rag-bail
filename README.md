@@ -31,3 +31,29 @@ python -m pytest -q
 ```
 
 
+
+## Run the pipeline
+
+```powershell
+python -m bailrag.ingest.pipeline
+```
+
+This runs every step in order. Each step can also be run on its own:
+
+| Step | Command | Writes |
+|---|---|---|
+| Download metadata (about 14 MB) | `python -m bailrag.ingest.download metadata` | `data/raw/metadata/` |
+| Find bail candidates in headnotes | `python -m bailrag.ingest.filter` | `data/processed/candidates.csv` |
+| Download their PDFs (about 180 MB) | `python -m bailrag.ingest.download pdfs` | `data/raw/pdfs/` |
+| Keep cases with 3+ "bail" mentions | `python -m bailrag.ingest.confirm` | `data/processed/bail_cases.csv` |
+| Clean the text | `python -m bailrag.ingest.clean` | `data/processed/judgments.jsonl` |
+| Attach metadata | `python -m bailrag.ingest.metadata` | `data/processed/documents.jsonl` |
+| Chunk two ways | `python -m bailrag.ingest.chunk` | `data/processed/chunks_fixed.jsonl`, `chunks_para.jsonl` |
+
+## How bail cases are selected
+
+1. **Headnote filter**: the word "bail", or s.167(2) CrPC ("default bail"), in the title or headnote. 351 candidates. A hand-check of 20 found about 75% were really about bail.
+2. **Recall check** (`recall_check.py`): full text of 40 random rejected criminal cases. 1 real miss (default bail), which led to adding s.167(2). Rough estimate: about 70 bail cases still missed across all rejects.
+3. **Full-text threshold**: keep cases where "bail" appears at least 3 times. Short bail orders can have as few as 5 mentions, so a higher cut-off would drop real cases. Result: 343 judgments.
+
+Known limits: OCR typos in older PDFs are left as they are; BNSS (2024) bail sections are only caught through the word "bail".
