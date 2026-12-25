@@ -65,7 +65,9 @@ def load_all_metadata() -> pd.DataFrame:
     tables = []
     for year in range(FIRST_YEAR, LAST_YEAR + 1):
         tables.append(pd.read_parquet(METADATA_DIR / f"{year}.parquet"))
-    return pd.concat(tables, ignore_index=True)
+        # A judgment can be listed in two yearly tables, so keep each one once.
+    combined = pd.concat(tables, ignore_index=True)
+    return combined.drop_duplicates(subset="path")
 
 
 def build_candidates() -> pd.DataFrame:

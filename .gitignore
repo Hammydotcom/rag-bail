@@ -3,6 +3,7 @@
 # but keep the .gitkeep files so the empty folders exist after a clone.
 data/raw/*
 data/processed/*
+data/models/
 !data/raw/.gitkeep
 !data/processed/.gitkeep
 
