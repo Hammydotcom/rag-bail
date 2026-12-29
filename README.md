@@ -8,7 +8,8 @@ Data: [Indian Supreme Court Judgments](https://registry.opendata.aws/indian-supr
 
 ```
 src/bailrag/ingest/   download, filter, clean, chunk
-src/bailrag/retrieve/ embed chunks, store and search the vectors
+src/bailrag/retrieve/ embed chunks, store and search the vectors, compare chunkers
+eval/                 test questions with known answers
 data/raw/             downloaded PDFs (not committed)
 data/processed/       cleaned text, metadata, chunks (not committed)
 tests/                pytest tests
@@ -66,6 +67,23 @@ python -m bailrag.retrieve.index
 ```
 
 Embeds both chunk sets (about 25 minutes on a laptop CPU) into two Chroma collections, `fixed` and `para`. Safe to stop with Ctrl+C and run again: it continues where it stopped.
+
+## Compare the two chunkers
+
+```powershell
+python -m bailrag.retrieve.evaluate
+```
+
+Runs the questions in `eval/questions.json` against both collections and prints hit@k and MRR. A result counts as correct only if it contains a listed quote, so correct answers found in other judgments are missed and the scores are too low. The questions were drafted by an AI assistant and have not been checked by a lawyer.
+
+## Mark results by hand
+
+```powershell
+python -m bailrag.retrieve.marking make
+python -m bailrag.retrieve.marking score eval/marks.json
+```
+
+`make` writes `eval/marking.html`: the top 3 results of both chunkers, mixed up, without saying which chunker found them. Mark them in a browser, save `marks.json` into `eval/`, then run `score`. Questions that are not fully marked are left out of the scores.
 
 ## How bail cases are selected
 

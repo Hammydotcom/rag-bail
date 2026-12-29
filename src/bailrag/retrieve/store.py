@@ -14,6 +14,13 @@ from bailrag.config import PROCESSED_DIR
 
 CHROMA_DIR = PROCESSED_DIR / "chroma"
 
+# Chroma doesn't compare the question with every vector. It uses a shortcut
+# (an HNSW index) that can miss a close chunk. This is how many candidates it
+# looks at: higher finds more and is slower. At the default of 100 it missed
+# about 1 in 20 of the true top 10 on our test questions. At 400 it is still
+# instant for a collection this small.
+SEARCH_EFFORT = 400
+
 # Saved next to each vector, so that a result can cite its source and a
 # search can be filtered, for example by year.
 META_FIELDS = ["doc_id", "case_name", "date", "citation", "neutral_citation"]
@@ -34,13 +41,18 @@ def new_collection(client, name: str):
 
 def get_collection(client, name: str):
     """Open a collection, creating it if it does not exist yet."""
-    return client.get_or_create_collection(
+    collection = client.get_or_create_collection(
         name,
         # Compare vectors by angle (cosine). Chroma's default is a different measure.
-        configuration={"hnsw": {"space": "cosine"}},
+        configuration={"hnsw": {"space": "cosine", "ef_search": SEARCH_EFFORT}},
         # We make the vectors ourselves, so Chroma must not load its own model.
         embedding_function=None,
     )
+    # A collection made earlier keeps its old setting, so update it. This
+    # changes only how we search; nothing needs to be embedded again.
+    if collection.configuration["hnsw"]["ef_search"] != SEARCH_EFFORT:
+        collection.modify(configuration={"hnsw": {"ef_search": SEARCH_EFFORT}})
+    return collection
 
 
 def chunk_metadata(chunk: dict) -> dict:

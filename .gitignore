@@ -4,6 +4,9 @@
 data/raw/*
 data/processed/*
 data/models/
+
+# Built by "marking make"; can be made again any time.
+eval/marking.html
 !data/raw/.gitkeep
 !data/processed/.gitkeep
 
