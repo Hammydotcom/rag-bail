@@ -76,6 +76,20 @@ python -m bailrag.retrieve.evaluate
 
 Runs the questions in `eval/questions.json` against both collections and prints hit@k and MRR. A result counts as correct only if it contains a listed quote, so correct answers found in other judgments are missed and the scores are too low. The questions were drafted by an AI assistant and have not been checked by a lawyer.
 
+## Ask a question
+
+```powershell
+python -m bailrag.retrieve.ask "Can a court cancel bail that was already granted?"
+```
+
+Searches all judgments (chunker A) with hybrid search: vector search (bge-small) and keyword search (BM25), joined with reciprocal rank fusion. `python -m bailrag.retrieve.compare_search` compares the three on the test questions:
+
+| Automatic marking, 30 questions | hit@5 | hit@10 | MRR |
+|---|---|---|---|
+| Vector | 33% | 47% | 0.24 |
+| Keyword | 30% | 50% | 0.20 |
+| Hybrid | 47% | 57% | 0.34 |
+
 ## Mark results by hand
 
 ```powershell
@@ -84,6 +98,8 @@ python -m bailrag.retrieve.marking score eval/marks.json
 ```
 
 `make` writes `eval/marking.html`: the top 3 results of both chunkers, mixed up, without saying which chunker found them. Mark them in a browser, save `marks.json` into `eval/`, then run `score`. Questions that are not fully marked are left out of the scores.
+
+**Result so far** (one person marked all 30 questions, no lawyer review yet): the top result was correct on 47% of questions for A (fixed) and 30% for B (paragraph). A gave more correct results on 8 questions, B on 5, same on 17. This is too close to prove A is better, so A is a provisional choice.
 
 ## How bail cases are selected
 
